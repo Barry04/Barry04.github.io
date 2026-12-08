@@ -4,6 +4,7 @@ title: 别只看测试绿了：给 Agent 搭一套“眼见为实”的端到端
 date: 2026-12-08
 tag: AI / 工程
 summary: 构建、静态检查和脚本测试全绿，页面在浏览器里依然可能被顶栏挡住。把真机交互断言和实拍截图接进验证回路，让 Agent 凭真实渲染结果修 Bug。
+image: /assets/agent-e2e-verification-loop-illustrations/01-green-tests-real-browser.png
 reading_style: story
 ---
 
@@ -24,6 +25,10 @@ Liquid 模板的开闭标签一一配平，没有漏关的区块。SassC 兼容�
 翻回 `assets/css/home.scss` 一查，毛病马上露出来。弹窗 `.home-cmd` 放在 `<main class="site-main">` 里，它自己写了 `position: fixed` 和 `z-index: 60`，单看数字够高了。偏偏父容器 `.page-home .site-main` 为了压住背景装饰层，设了 `position: relative` 和 `z-index: 1`。在 CSS 层叠规则里，这就新建了一层独立的层叠上下文。同级在外的 `<header class="site-header">` 却是 `z-index: 25`。
 
 弹窗里的 `z-index: 60` 再大，也越不过父容器那道 `1`。弹窗一展开，顶栏反倒浮在毛玻璃遮罩上头，把页面最上方一整条区域挡得严严实实。
+
+![左侧三项检查面板全绿，中间真实浏览器窗口里顶栏压住弹窗遮罩拦下点击，工程师拿着卡尺核对层叠，右侧轨道相机正在实拍。](../assets/agent-e2e-verification-loop-illustrations/01-green-tests-real-browser.png)
+
+*本地检查面板全绿时，真浏览器里的顶栏依然压在弹窗遮罩上头，把顶部点击拦了下来。*
 
 这个错看代码极容易溜过去，在静态检查和 Mock-DOM 里更是百分百隐形。让 Agent 改前端或任何带界面的项目，只盯着终端里的绿勾放行，它等于闭着眼睛交活。
 
