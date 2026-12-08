@@ -2,35 +2,35 @@
 ---
 
 .page-story {
-  --story-blue: #247fa3;
-  --story-blue-ink: #175e7a;
-  --story-blue-soft: #e7f2f8;
-  --story-green: #258b76;
-  --story-green-ink: #176650;
-  --story-green-soft: #e6f3ed;
-  --story-orange: #ba7c28;
-  --story-orange-ink: #82500d;
-  --story-orange-soft: #faf0df;
-  --story-purple: #8869b2;
-  --story-purple-ink: #69508c;
-  --story-purple-soft: #f1ecf8;
-  --story-grid: rgba(36, 127, 163, 0.07);
+  --story-blue: #2563eb;
+  --story-blue-ink: #1d4ed8;
+  --story-blue-soft: #eff6ff;
+  --story-green: #0d9488;
+  --story-green-ink: #0f766e;
+  --story-green-soft: #f0fdfa;
+  --story-orange: #d97706;
+  --story-orange-ink: #9a4a06;
+  --story-orange-soft: #fff8eb;
+  --story-purple: #4f46e5;
+  --story-purple-ink: #4338ca;
+  --story-purple-soft: #eef2ff;
+  --story-grid: rgba(37, 99, 235, 0.06);
 }
 
 [data-theme="dark"] .page-story {
-  --story-blue: #69bedf;
-  --story-blue-ink: #a4d9ed;
-  --story-blue-soft: #1c333f;
-  --story-green: #62cbb0;
-  --story-green-ink: #9de2c7;
-  --story-green-soft: #1b352d;
-  --story-orange: #e2aa60;
-  --story-orange-ink: #f2cb93;
-  --story-orange-soft: #3b3022;
-  --story-purple: #b59bdc;
-  --story-purple-ink: #d5c3ed;
-  --story-purple-soft: #2e273d;
-  --story-grid: rgba(105, 190, 223, 0.08);
+  --story-blue: #60a5fa;
+  --story-blue-ink: #93c5fd;
+  --story-blue-soft: rgba(37, 99, 235, 0.16);
+  --story-green: #2dd4bf;
+  --story-green-ink: #5eead4;
+  --story-green-soft: rgba(20, 184, 166, 0.14);
+  --story-orange: #f59e0b;
+  --story-orange-ink: #fdba74;
+  --story-orange-soft: rgba(245, 158, 11, 0.14);
+  --story-purple: #818cf8;
+  --story-purple-ink: #c7d2fe;
+  --story-purple-soft: rgba(99, 102, 241, 0.16);
+  --story-grid: rgba(59, 130, 246, 0.09);
 }
 
 .page-story .story-controls {
@@ -49,11 +49,17 @@
   min-height: 44px;
   padding: 0.4rem 0.85rem;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 8px;
   background: var(--bg-elev);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
+  transition: border-color var(--ease), color var(--ease), box-shadow var(--ease);
+}
+.page-story [data-story-motion]:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .page-story [data-story-motion][hidden] { display: none; }
 .page-story [data-story-motion]:disabled { cursor: default; color: var(--muted); }
@@ -88,10 +94,11 @@
   margin: 1.8rem 0;
   padding: #{'clamp(1rem, 2.4vw, 1.6rem)'};
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 14px;
   background-color: var(--bg-elev);
   background-image: linear-gradient(var(--story-grid) 1px, transparent 1px), linear-gradient(90deg, var(--story-grid) 1px, transparent 1px);
   background-size: 24px 24px;
+  box-shadow: var(--shadow-card);
   font-family: var(--font-ui);
 }
 .page-story .story-diagram figcaption { line-height: 1.6; }
@@ -113,7 +120,7 @@
   min-width: 0;
   padding: 1rem 0.8rem;
   border: 1px solid var(--node-color);
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--node-bg);
   color: var(--ink);
   line-height: 1.65;
@@ -154,7 +161,7 @@
 .page-story .story-diagram[data-running="true"] .story-node.is-current::before { animation-play-state: running; visibility: visible; }
 .page-story .story-feedback { margin: 1.4rem 0 0; font-size: 0.78rem; color: var(--story-blue-ink); }
 .page-story .story-feedback > span { color: var(--story-orange-ink); font-size: 1.2rem; margin-right: 0.4rem; }
-.page-story .story-detail { margin: 1.6rem 0; border: 1px solid var(--line); border-radius: 6px; padding: 0 1rem; }
+.page-story .story-detail { margin: 1.6rem 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); padding: 0 1rem; }
 .page-story .story-detail summary { padding: 0.8rem 0; font-family: var(--font-ui); font-size: 0.85rem; cursor: pointer; }
 .page-story .story-detail > .diagram { margin-top: 0; }
 

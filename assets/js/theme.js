@@ -9,15 +9,33 @@
     return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   }
 
+  function syncUtterances(mode) {
+    try {
+      var utt = document.querySelector('iframe.utterances-frame');
+      if (utt && utt.contentWindow) {
+        utt.contentWindow.postMessage({ type: 'set-theme', theme: mode === 'dark' ? 'github-dark' : 'github-light' }, 'https://utteranc.es');
+      }
+    } catch (e) {}
+  }
+
+  var utterancesSynced = false;
+  window.addEventListener('message', function (e) {
+    if (e.origin === 'https://utteranc.es' && !utterancesSynced) {
+      utterancesSynced = true;
+      syncUtterances(current());
+    }
+  });
+
   function apply(next) {
     if (next === 'dark') {
       root.setAttribute('data-theme', 'dark');
-      if (meta) meta.setAttribute('content', '#101416');
+      if (meta) meta.setAttribute('content', '#050811');
     } else {
       root.removeAttribute('data-theme');
-      if (meta) meta.setAttribute('content', '#f4f6f5');
+      if (meta) meta.setAttribute('content', '#f4f7fc');
     }
     if (btn) btn.setAttribute('aria-label', next === 'dark' ? '切换为浅色模式' : '切换为深色模式');
+    syncUtterances(next);
     try { localStorage.setItem(key, next); } catch (e) {}
   }
 
