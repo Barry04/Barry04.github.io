@@ -1,6 +1,6 @@
 {% comment %}
-  收集全部文章 = 路径形如 `YYYY/slug.md` 的 Markdown 页面。
-  按每篇 front matter 里的 `date` 倒序排列，首页自动取最新文章与带图解的文章 ——
+  收集全部公开文章 = 路径形如 `YYYY/slug.md` 且未标记 `unlisted: true` 的 Markdown 页面。
+  按每篇 front matter 里的 `date` 倒序排列，首页自动取最新公开文章、图解文章与 ⌘K 搜索数据 ——
   发新文章时只需要写好 front matter，这里不用动。
 {% endcomment %}
 {% assign article_count = 0 %}
@@ -10,7 +10,7 @@
   {% assign entry_year = entry.path | slice: 0, 4 | plus: 0 %}
   {% assign entry_slash = entry.path | slice: 4, 1 %}
   {% assign entry_extension = entry.path | split: '.' | last %}
-  {% if entry_year >= 2020 and entry_slash == '/' and entry_extension == 'md' %}
+  {% if entry_year >= 2020 and entry_slash == '/' and entry_extension == 'md' and entry.unlisted != true %}
     {% assign article_count = article_count | plus: 1 %}
     {% assign all_articles = all_articles | push: entry %}
   {% endif %}
@@ -21,50 +21,95 @@
     {% assign visual_articles = visual_articles | push: entry %}
   {% endif %}
 {% endfor %}
-{% assign home_featured_limit = 2 %}
 {% assign home_visual_limit = 4 %}
-{% assign latest_article = recent_articles.first %}
+{% assign lead_article = recent_articles[0] %}
+{% assign second_article = recent_articles[1] %}
 {% assign visual_count = visual_articles | size %}
 
 <section class="home-hero" aria-labelledby="home-title">
-  <div class="home-hero__copy">
-    <p class="home-eyebrow">
-      <span class="home-eyebrow__dot" aria-hidden="true"></span>
-      <span>BARRY · {{ motto }}</span>
-    </p>
-    <h1 id="home-title">写代码、做验证，<br>把经验<span>留下来。</span></h1>
-    <p class="home-lead">在真实项目里拆解问题，在长文与图解里整理思路。<br>记录 Agent 工程、Java 全栈实践，也保留工作之外的闲情雅趣。</p>
-    <div class="home-actions">
-      <a class="home-btn home-btn--primary" href="#selected-writing">
-        <span>开始阅读</span>
-        <span class="home-btn__arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="home-btn home-btn--secondary" href="{{ '/agent-interview/' | relative_url }}">
-        <span>Agent 100 题库</span>
-      </a>
-      <a class="home-btn home-btn--ghost" href="https://github.com/Barry04">
-        <span>GitHub</span>
-        <span class="home-btn__arrow" aria-hidden="true">↗</span>
-      </a>
+  <p class="home-eyebrow">
+    <span class="home-eyebrow__dot" aria-hidden="true"></span>
+    <span class="home-eyebrow__status">SUNCY.ME // LAB</span>
+    <span class="home-eyebrow__sep" aria-hidden="true">/</span>
+    <span>AI AGENT ENGINEERING · {{ motto }}</span>
+  </p>
+  <h1 id="home-title">写代码、做验证，<br>把经验<span class="home-title__accent">留下来。</span></h1>
+  <p class="home-lead">在真实项目里拆解问题，在长文与图解里整理思路。记录 Agent 工程、Java 全栈实践，也保留工作之外的闲情雅趣。</p>
+
+  <div class="home-hero__cmdbox" data-home-spotlight>
+    <button type="button" class="home-hero__search" data-home-cmd-open aria-label="打开全局搜索与指令面板">
+      <span class="home-hero__prompt" aria-hidden="true">&gt;_</span>
+      <span class="home-hero__placeholder">搜索公开文章、输入指令，或快速跳转图解专题与开源仓库…</span>
+      <kbd class="home-hero__kbd">⌘K</kbd>
+    </button>
+    <div class="home-hero__chips">
+      <a class="home-hero__chip home-hero__chip--accent" href="#visual-stories">⚡ 图解专栏</a>
+      <a class="home-hero__chip" href="https://github.com/Barry04/ai-skill-repository">ai-skill-repository ↗</a>
+      <a class="home-hero__chip" href="#writing-index">全部 {{ article_count }} 篇记录</a>
+      <button type="button" class="home-hero__chip" data-home-theme-chip>🌗 切换浅色/深色</button>
     </div>
-    <dl class="home-stats" aria-label="站点概览">
-      <div class="home-stats__item">
-        <dt>文章记录</dt>
-        <dd>{{ article_count }} 篇</dd>
-      </div>
-      <div class="home-stats__item">
-        <dt>图解专题</dt>
-        <dd>{{ visual_count }} 篇</dd>
-      </div>
-      <div class="home-stats__item">
-        <dt>关注方向</dt>
-        <dd>Agent 工程 · 后端</dd>
-      </div>
-    </dl>
   </div>
 
-  <div class="home-spotlight">
-    <div class="home-spotlight__profile">
+  <dl class="home-stats" aria-label="站点概览">
+    <div class="home-stats__item">
+      <dt><span class="home-stats__code" aria-hidden="true">LOG</span>公开文章</dt>
+      <dd>{{ article_count }} 篇</dd>
+    </div>
+    <div class="home-stats__item">
+      <dt><span class="home-stats__code" aria-hidden="true">VIS</span>图解专题</dt>
+      <dd>{{ visual_count }} 篇</dd>
+    </div>
+    <div class="home-stats__item">
+      <dt><span class="home-stats__code" aria-hidden="true">LAB</span>核心方向</dt>
+      <dd>Agent 工程 · 全栈</dd>
+    </div>
+  </dl>
+</section>
+
+<div class="home-bento" id="bento-hub">
+  {% if lead_article %}
+  {% assign lead_has_image = false %}
+  {% if lead_article.image and lead_article.image != '' %}{% assign lead_has_image = true %}{% endif %}
+  {% assign lead_badge = lead_article.badge %}
+  {% if lead_badge == nil or lead_badge == '' %}{% assign lead_badge = "最新发布" %}{% endif %}
+  <a class="home-card bento-tile bento-tile--lead{% unless lead_has_image %} bento-tile--text{% endunless %}" href="{{ lead_article.url | relative_url }}" data-home-spotlight data-home-reveal>
+    {% if lead_has_image %}
+    <div class="bento-media">
+      <img src="{{ lead_article.image | relative_url }}" alt="" width="1280" height="720" loading="eager">
+      <span class="home-badge home-badge--overlay">{{ lead_badge }}</span>
+    </div>
+    {% else %}
+    <div class="bento-schematic" aria-hidden="true">
+      <span class="home-schematic__code">FIELD.NOTE // {% if lead_article.date %}{{ lead_article.date | date: '%Y.%m' }}{% else %}LOG{% endif %}</span>
+      <span class="home-schematic__sig">DOC.01</span>
+    </div>
+    {% endif %}
+    <div class="bento-tile__body">
+      <div class="bento-meta">
+        {% unless lead_has_image %}<span class="home-badge">{{ lead_badge }}</span>{% endunless %}
+        {% if lead_article.date %}<time datetime="{{ lead_article.date | date: '%Y-%m-%d' }}">{{ lead_article.date | date: '%Y.%m.%d' }}</time>{% endif %}
+        {% if lead_article.tag and lead_article.tag != '' %}{% if lead_article.date %}<span class="home-meta-sep" aria-hidden="true">·</span>{% endif %}<span class="home-meta-tag">{{ lead_article.tag }}</span>{% endif %}
+      </div>
+      <h2 class="bento-tile__title">{{ lead_article.title }}</h2>
+      {% if lead_article.summary and lead_article.summary != '' %}<p class="bento-tile__summary">{{ lead_article.summary }}</p>{% endif %}
+      <span class="home-card__cta">阅读全文 <span aria-hidden="true">↗</span></span>
+    </div>
+  </a>
+  {% endif %}
+
+  <section class="home-card bento-tile bento-tile--terminal" aria-label="作者与工程中枢" data-home-spotlight data-home-reveal>
+    <div class="bento-term__bar">
+      <div class="home-hud__meta">
+        <span class="home-hud__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="home-hud__path">barry@suncy.me ~</span>
+      </div>
+      <div class="home-hud__controls">
+        <span class="home-hud__live"><span class="home-hud__live-dot" aria-hidden="true"></span>ACTIVE</span>
+        <button type="button" class="home-hud__fx" data-home-motion-toggle aria-pressed="true" aria-label="切换背景科技动效" hidden>FX: ON</button>
+      </div>
+    </div>
+
+    <div class="bento-term__profile">
       <img class="home-spotlight__avatar" src="{{ '/resources/avatar.png' | relative_url }}" alt="{{ brand }}" width="52" height="52" loading="eager">
       <div class="home-spotlight__identity">
         <strong>{{ brand }}</strong>
@@ -73,173 +118,235 @@
       <a class="home-spotlight__about" href="{{ '/resources/AboutMe.html' | relative_url }}">关于 <span aria-hidden="true">↗</span></a>
     </div>
 
-    <div class="home-spotlight__tags" aria-label="写作主题">
+    <div class="bento-term__tabs" role="tablist" aria-label="工程师终端视图">
+      <button type="button" class="bento-term__tab" role="tab" id="term-tab-whoami" aria-controls="term-panel-whoami" data-term-tab="whoami" aria-selected="true">whoami</button>
+      <button type="button" class="bento-term__tab" role="tab" id="term-tab-stack" aria-controls="term-panel-stack" data-term-tab="stack" aria-selected="false">stack</button>
+      <button type="button" class="bento-term__tab" role="tab" id="term-tab-workflow" aria-controls="term-panel-workflow" data-term-tab="workflow" aria-selected="false">workflow</button>
+    </div>
+
+    <div class="bento-term__panels">
+      <div class="bento-term__panel" id="term-panel-whoami" aria-labelledby="term-tab-whoami" data-term-panel="whoami" role="tabpanel">
+        <div class="bento-kv"><span class="bento-kv__k">ROLE</span><span class="bento-kv__v">AI Agent &amp; Full-Stack</span></div>
+        <div class="bento-kv"><span class="bento-kv__k">FOCUS</span><span class="bento-kv__v">Context · Verify · Skill</span></div>
+        <div class="bento-kv"><span class="bento-kv__k">WRITING</span><span class="bento-kv__v">长文 · 手绘图解 · 实践</span></div>
+        <div class="bento-kv"><span class="bento-kv__k">NODE</span><span class="bento-kv__v">suncy.me · Hangzhou</span></div>
+      </div>
+      <div class="bento-term__panel" id="term-panel-stack" aria-labelledby="term-tab-stack" data-term-panel="stack" role="tabpanel" hidden>
+        <div class="bento-kv"><span class="bento-kv__k">AGENT</span><span class="bento-kv__v">Loop · MCP · Skill Governance</span></div>
+        <div class="bento-kv"><span class="bento-kv__k">BACKEND</span><span class="bento-kv__v">Java · Spring · Redis · MySQL</span></div>
+        <div class="bento-kv"><span class="bento-kv__k">CRAFT</span><span class="bento-kv__v">TypeScript · Jekyll · UI Systems</span></div>
+        <div class="bento-kv"><span class="bento-kv__k">OPENSRC</span><span class="bento-kv__v">Barry04/ai-skill-repository</span></div>
+      </div>
+      <div class="bento-term__panel" id="term-panel-workflow" aria-labelledby="term-tab-workflow" data-term-panel="workflow" role="tabpanel" hidden>
+        <div class="bento-kv"><span class="bento-kv__k">01 CTX</span><span class="bento-kv__v">摸清存量边界与隐性约定</span></div>
+        <div class="bento-kv"><span class="bento-kv__k">02 AGT</span><span class="bento-kv__v">约束下生成与迭代</span></div>
+        <div class="bento-kv"><span class="bento-kv__k">03 VRF</span><span class="bento-kv__v">真实证据与回归验证</span></div>
+        <div class="bento-kv"><span class="bento-kv__k">04 SKL</span><span class="bento-kv__v">沉淀可复用 Skill 与记忆</span></div>
+      </div>
+    </div>
+
+    <div class="home-hud__viz" aria-hidden="true">
+      <svg class="home-hud__svg" viewBox="0 0 360 48" role="presentation" focusable="false">
+        <path class="home-hud__wire" d="M36 16 H324" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <path class="home-hud__wire" d="M81 13 L85 16 L81 19 M177 13 L181 16 L177 19 M273 13 L277 16 L273 19" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="home-hud__pulse" d="M36 16 H324" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <circle class="home-hud__wire" cx="132" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1" opacity="0.55"/>
+        <circle class="home-hud__node" cx="36" cy="16" r="3.8"/>
+        <circle class="home-hud__node home-hud__node--active" cx="132" cy="16" r="4.8"/>
+        <circle class="home-hud__node" cx="228" cy="16" r="3.8"/>
+        <circle class="home-hud__node" cx="324" cy="16" r="3.8"/>
+        <text class="home-hud__label" x="36" y="40" text-anchor="middle" fill="currentColor">CTX</text>
+        <text class="home-hud__label" x="132" y="40" text-anchor="middle" fill="currentColor">AGT</text>
+        <text class="home-hud__label" x="228" y="40" text-anchor="middle" fill="currentColor">VRF</text>
+        <text class="home-hud__label" x="324" y="40" text-anchor="middle" fill="currentColor">SKL</text>
+      </svg>
+    </div>
+  </section>
+
+  {% if second_article %}
+  {% assign second_has_image = false %}
+  {% if second_article.image and second_article.image != '' %}{% assign second_has_image = true %}{% endif %}
+  {% assign second_badge = second_article.badge %}
+  <a class="home-card bento-tile bento-tile--secondary{% unless second_has_image %} bento-tile--text{% endunless %}" href="{{ second_article.url | relative_url }}" data-home-spotlight data-home-reveal>
+    {% if second_has_image %}
+    <div class="bento-media bento-media--compact">
+      <img src="{{ second_article.image | relative_url }}" alt="" width="1280" height="720" loading="lazy">
+      {% if second_badge and second_badge != '' %}<span class="home-badge home-badge--overlay">{{ second_badge }}</span>{% endif %}
+    </div>
+    {% else %}
+    <div class="bento-schematic" aria-hidden="true">
+      <span class="home-schematic__code">FIELD.NOTE // {% if second_article.date %}{{ second_article.date | date: '%Y.%m' }}{% else %}LOG{% endif %}</span>
+      <span class="home-schematic__sig">DOC.02</span>
+    </div>
+    {% endif %}
+    <div class="bento-tile__body">
+      <div class="bento-meta">
+        {% unless second_has_image %}{% if second_badge and second_badge != '' %}<span class="home-badge">{{ second_badge }}</span>{% endif %}{% endunless %}
+        {% if second_article.date %}<time datetime="{{ second_article.date | date: '%Y-%m-%d' }}">{{ second_article.date | date: '%Y.%m.%d' }}</time>{% endif %}
+        {% if second_article.tag and second_article.tag != '' %}{% if second_article.date %}<span class="home-meta-sep" aria-hidden="true">·</span>{% endif %}<span class="home-meta-tag">{{ second_article.tag }}</span>{% endif %}
+      </div>
+      <h3 class="bento-tile__title">{{ second_article.title }}</h3>
+      {% if second_article.summary and second_article.summary != '' %}<p class="bento-tile__summary">{{ second_article.summary }}</p>{% endif %}
+      <span class="home-card__cta">阅读全文 <span aria-hidden="true">↗</span></span>
+    </div>
+  </a>
+  {% endif %}
+
+  <section class="home-card bento-tile bento-tile--oss" aria-labelledby="project-title" data-home-spotlight data-home-reveal>
+    <p class="bento-kicker">OPEN SOURCE // SKILL LAB</p>
+    <h3 id="project-title" class="bento-tile__title">把工程经验做成<br>可复用的 Skill</h3>
+    <p class="bento-tile__summary">围绕项目理解、跨仓定位、验证闭环与经验沉淀，把博客里的想法持续落进开源仓库。</p>
+    <div class="bento-oss__tags" aria-label="仓库属性">
+      <span>MIT</span>
+      <span>AGENTS</span>
+      <span>SKILLS</span>
+    </div>
+    <a class="bento-oss__link" href="https://github.com/Barry04/ai-skill-repository">
+      <span class="bento-oss__repo">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5A1.5 1.5 0 0 1 4.5 1H13v13H4.5A1.5 1.5 0 0 1 3 12.5v-10z"/><path d="M3 12.5A1.5 1.5 0 0 1 4.5 11H13"/><path d="M6.2 5.2L5 6.4l1.2 1.2M9.8 5.2L11 6.4 9.8 7.6"/></svg>
+        <span>ai-skill-repository</span>
+      </span>
+      <span class="bento-oss__arrow" aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <section class="home-card bento-tile bento-tile--nav" aria-labelledby="shortcuts-title" data-home-spotlight data-home-reveal>
+    <p class="bento-kicker" id="shortcuts-title">LAB // SHORTCUTS</p>
+    <div class="bento-chips" aria-label="关注主题">
       <span>Agent 工程</span>
       <span>Vibe Coding</span>
       <span>Java 全栈</span>
       <span>Skill 治理</span>
     </div>
-
-    {% if latest_article %}
-    <a class="home-spotlight__latest" href="{{ latest_article.url | relative_url }}">
-      <div class="home-spotlight__latest-head">
-        <span class="home-pill">最新发布</span>
-        {% if latest_article.date %}<time datetime="{{ latest_article.date | date: '%Y-%m-%d' }}">{{ latest_article.date | date: '%Y.%m.%d' }}</time>{% endif %}
-      </div>
-      <h2 class="home-spotlight__latest-title">{{ latest_article.title }}</h2>
-      {% if latest_article.summary and latest_article.summary != '' %}
-      <p class="home-spotlight__latest-summary">{{ latest_article.summary }}</p>
-      {% endif %}
-      <span class="home-spotlight__latest-link">直接阅读这篇 <span aria-hidden="true">→</span></span>
-    </a>
-    {% endif %}
-  </div>
-</section>
-
-<div class="home-layout">
-  <div class="home-main">
-    <section id="selected-writing" class="home-section" aria-labelledby="selected-title">
-      <div class="home-section__head">
-        <div class="home-section__title-group">
-          <span class="home-section__num">01</span>
-          <h2 id="selected-title">最近在写</h2>
-        </div>
-        <span class="home-section__hint">从真实问题与一线实践出发</span>
-      </div>
-
-      <div class="home-recent-grid">
-        {% for article in recent_articles limit: home_featured_limit %}
-        {% assign has_image = false %}
-        {% if article.image and article.image != '' %}{% assign has_image = true %}{% endif %}
-        {% assign card_badge = article.badge %}
-        {% if card_badge == nil or card_badge == '' %}{% if forloop.first %}{% assign card_badge = "最新文章" %}{% endif %}{% endif %}
-        <a class="home-card home-recent-card{% unless has_image %} home-recent-card--text{% endunless %}" href="{{ article.url | relative_url }}">
-          {% if has_image %}
-          <div class="home-recent-card__media">
-            <img src="{{ article.image | relative_url }}" alt="" width="1280" height="720" loading="lazy">
-            {% if card_badge and card_badge != '' %}<span class="home-badge home-badge--overlay">{{ card_badge }}</span>{% endif %}
-          </div>
-          {% endif %}
-          <div class="home-recent-card__body">
-            <div class="home-recent-card__meta">
-              {% unless has_image %}{% if card_badge and card_badge != '' %}<span class="home-badge">{{ card_badge }}</span>{% endif %}{% endunless %}
-              {% if article.date %}<time datetime="{{ article.date | date: '%Y-%m-%d' }}">{{ article.date | date: '%Y.%m.%d' }}</time>{% endif %}
-              {% if article.tag and article.tag != '' %}{% if article.date %}<span class="home-meta-sep" aria-hidden="true">·</span>{% endif %}<span class="home-meta-tag">{{ article.tag }}</span>{% endif %}
-            </div>
-            <h3>{{ article.title }}</h3>
-            {% if article.summary and article.summary != '' %}<p class="home-recent-card__summary">{{ article.summary }}</p>{% endif %}
-            <span class="home-card__cta">阅读全文 <span aria-hidden="true">↗</span></span>
-          </div>
-        </a>
-        {% endfor %}
-      </div>
-    </section>
-
-    {% if visual_count > 0 %}
-    <section id="visual-stories" class="home-section" aria-labelledby="visual-title">
-      <div class="home-section__head">
-        <div class="home-section__title-group">
-          <span class="home-section__num">02</span>
-          <h2 id="visual-title">图解专栏</h2>
-        </div>
-        <span class="home-section__hint">边看手绘图解，边拆解 Agent 工程难题</span>
-      </div>
-
-      <div class="home-visual-grid">
-        {% for article in visual_articles limit: home_visual_limit %}
-        <a class="home-card home-visual-card" href="{{ article.url | relative_url }}">
-          <div class="home-visual-card__frame">
-            <img src="{{ article.image | relative_url }}" alt="" width="1280" height="720" loading="lazy">
-            <span class="home-visual-card__chip">图解长文</span>
-          </div>
-          <div class="home-visual-card__body">
-            <div class="home-visual-card__meta">
-              {% if article.date %}<time datetime="{{ article.date | date: '%Y-%m-%d' }}">{{ article.date | date: '%Y.%m.%d' }}</time>{% endif %}
-              {% if article.tag and article.tag != '' %}<span>{{ article.tag }}</span>{% endif %}
-            </div>
-            <h3>{{ article.title }}</h3>
-            {% if article.summary and article.summary != '' %}<p>{{ article.summary }}</p>{% endif %}
-          </div>
-        </a>
-        {% endfor %}
-      </div>
-    </section>
-    {% endif %}
-
-    <section class="home-section home-index" id="writing-index" aria-labelledby="index-title">
-      <div class="home-section__head">
-        <div class="home-section__title-group">
-          <span class="home-section__num">{% if visual_count > 0 %}03{% else %}02{% endif %}</span>
-          <h2 id="index-title">全部记录</h2>
-        </div>
-        <a class="home-section__more" href="{{ '/resources/Archives.html' | relative_url }}">共 {{ article_count }} 篇 · 按年份归档 <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="prose home-index__entries">{{ content }}</div>
-    </section>
-  </div>
-
-  <aside class="home-aside" aria-label="阅读路径与开源实践">
-    <section class="home-card home-aside-card home-aside-card--project" aria-labelledby="project-title">
-      <p class="home-aside__kicker">OPEN SOURCE</p>
-      <h2 id="project-title">把工程经验做成<br>可复用的 Skill</h2>
-      <p>围绕项目理解、跨仓定位、验证闭环与经验沉淀，把博客里的想法持续落进仓库。</p>
-      <a class="home-aside__link" href="https://github.com/Barry04/ai-skill-repository">
-        <span>ai-skill-repository</span>
-        <span aria-hidden="true">↗</span>
+    <div class="bento-quick-links">
+      <a href="#visual-stories">
+        <span>图解专栏</span>
+        <small>{{ visual_count }} 篇</small>
       </a>
-    </section>
+      <a href="{{ '/resources/Archives.html' | relative_url }}">
+        <span>按年份归档</span>
+        <small>{{ article_count }} 篇</small>
+      </a>
+      <a href="{{ '/resources/AboutMe.html' | relative_url }}">
+        <span>关于作者</span>
+        <small>suncy.me</small>
+      </a>
+      <button type="button" data-home-cmd-open>
+        <span>快捷指令</span>
+        <kbd>⌘K</kbd>
+      </button>
+    </div>
+  </section>
 
-    <section class="home-card home-aside-card" aria-labelledby="topics-title">
-      <p class="home-aside__kicker">READING PATH</p>
-      <h2 id="topics-title">从这三篇开始读</h2>
-      <p class="home-aside__desc">顺着真实研发痛点连读三篇，看清 Agent 工程里的问题如何一步步浮现。</p>
-      <ol class="home-path">
-        <li>
-          <a href="{{ '/2026/vibe-coding-bottleneck.html' | relative_url }}">
-            <span class="home-path__step">01</span>
-            <span class="home-path__text">存量项目怎么改代码</span>
-            <span class="home-path__arrow" aria-hidden="true">↗</span>
-          </a>
-        </li>
-        <li>
-          <a href="{{ '/2026/skill-lifecycle.html' | relative_url }}">
-            <span class="home-path__step">02</span>
-            <span class="home-path__text">Skill 怎么留下来</span>
-            <span class="home-path__arrow" aria-hidden="true">↗</span>
-          </a>
-        </li>
-        <li>
-          <a href="{{ '/2026/jev-model-thinking.html' | relative_url }}">
-            <span class="home-path__step">03</span>
-            <span class="home-path__text">决策怎么走出对话</span>
-            <span class="home-path__arrow" aria-hidden="true">↗</span>
-          </a>
-        </li>
-      </ol>
-    </section>
-
-    <section class="home-card home-aside-card home-aside-card--links" aria-labelledby="explore-title">
-      <p class="home-aside__kicker">EXPLORE</p>
-      <h2 id="explore-title">更多入口</h2>
-      <div class="home-quick-links">
-        <a href="{{ '/agent-interview/' | relative_url }}">
-          <span>Agent Interview 100</span>
-          <small>互动题库</small>
-        </a>
-        <a href="{{ '/2022/delaying-queue.html' | relative_url }}">
-          <span>Java &amp; 后端实践</span>
-          <small>Redis / 设计</small>
-        </a>
-        <a href="{{ '/resources/Archives.html' | relative_url }}">
-          <span>按年份归档</span>
-          <small>{{ article_count }} 篇</small>
-        </a>
-        <a href="{{ '/resources/AboutMe.html' | relative_url }}">
-          <span>关于本站与作者</span>
-          <small>suncy.me</small>
-        </a>
+  <section class="home-card bento-tile bento-tile--pipeline" aria-labelledby="topics-title" data-home-spotlight data-home-reveal>
+    <div class="bento-pipeline__head">
+      <div>
+        <p class="bento-kicker">READING PIPELINE // 01 → 03</p>
+        <h2 id="topics-title">从这三篇开始读</h2>
       </div>
-      <p class="home-aside__signoff">保持好奇，慢慢积累。</p>
-    </section>
-  </aside>
+      <p class="bento-pipeline__hint">顺着真实研发痛点连读三篇，看清 Agent 工程里的问题如何一步步浮现。</p>
+    </div>
+    <ol class="bento-pipeline">
+      <li>
+        <a href="{{ '/2026/vibe-coding-bottleneck.html' | relative_url }}">
+          <span class="bento-pipeline__step">01</span>
+          <strong class="bento-pipeline__title">存量项目怎么改代码</strong>
+          <span class="bento-pipeline__desc">拆解 Vibe Coding 瓶颈与上下文边界</span>
+          <span class="bento-pipeline__arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ '/2026/skill-lifecycle.html' | relative_url }}">
+          <span class="bento-pipeline__step">02</span>
+          <strong class="bento-pipeline__title">Skill 怎么留下来</strong>
+          <span class="bento-pipeline__desc">从一次性提示词到可演化团队资产</span>
+          <span class="bento-pipeline__arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ '/2026/jev-model-thinking.html' | relative_url }}">
+          <span class="bento-pipeline__step">03</span>
+          <strong class="bento-pipeline__title">决策怎么走出对话</strong>
+          <span class="bento-pipeline__desc">用外部验证闭环稳住模型判断</span>
+          <span class="bento-pipeline__arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    </ol>
+  </section>
+
+  {% if visual_count > 0 %}
+  <section id="visual-stories" class="home-section bento-span-12" aria-labelledby="visual-title">
+    <div class="home-section__head">
+      <div class="home-section__title-group">
+        <span class="home-section__num">02</span>
+        <h2 id="visual-title">图解专栏</h2>
+      </div>
+      <span class="home-section__rule" aria-hidden="true"></span>
+      <span class="home-section__hint">边看手绘图解，边拆解 Agent 工程难题</span>
+    </div>
+
+    <div class="home-visual-grid">
+      {% for article in visual_articles limit: home_visual_limit %}
+      <a class="home-card home-visual-card" href="{{ article.url | relative_url }}" data-home-spotlight data-home-reveal>
+        <div class="home-visual-card__frame">
+          <img src="{{ article.image | relative_url }}" alt="" width="1280" height="720" loading="lazy">
+          <span class="home-visual-card__chip">图解长文</span>
+        </div>
+        <div class="home-visual-card__body">
+          <div class="home-visual-card__meta">
+            {% if article.date %}<time datetime="{{ article.date | date: '%Y-%m-%d' }}">{{ article.date | date: '%Y.%m.%d' }}</time>{% endif %}
+            {% if article.tag and article.tag != '' %}<span>{{ article.tag }}</span>{% endif %}
+          </div>
+          <h3>{{ article.title }}</h3>
+          {% if article.summary and article.summary != '' %}<p>{{ article.summary }}</p>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="home-section home-index bento-span-12" id="writing-index" aria-labelledby="index-title">
+    <div class="home-section__head">
+      <div class="home-section__title-group">
+        <span class="home-section__num">{% if visual_count > 0 %}03{% else %}02{% endif %}</span>
+        <h2 id="index-title">全部记录</h2>
+      </div>
+      <span class="home-section__rule" aria-hidden="true"></span>
+      <a class="home-section__more" href="{{ '/resources/Archives.html' | relative_url }}">共 {{ article_count }} 篇 · 按年份归档 <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <div class="home-index__toolbar">
+      <div class="home-index__filters" role="group" aria-label="按分类筛选文章">
+        <button type="button" class="home-filter-btn" data-index-filter="all" aria-pressed="true">全部</button>
+        <button type="button" class="home-filter-btn" data-index-filter="ai" aria-pressed="false">AI 工程</button>
+        <button type="button" class="home-filter-btn" data-index-filter="backend" aria-pressed="false">后端与存档</button>
+      </div>
+      <span class="home-index__count" data-index-count>共 {{ article_count }} 篇</span>
+    </div>
+
+    <div class="prose home-index__entries" data-home-reveal>{{ content }}</div>
+  </section>
+</div>
+
+<script type="application/json" id="home-cmd-data">
+[{% for article in recent_articles %}{% unless forloop.first %},{% endunless %}{"title":{{ article.title | default: '' | jsonify }},"url":{{ article.url | relative_url | jsonify }},"date":{{ article.date | date: '%Y.%m.%d' | default: '' | jsonify }},"tag":{{ article.tag | default: '' | jsonify }},"summary":{{ article.summary | default: '' | jsonify }}}{% endfor %}]
+</script>
+
+<div class="home-cmd" data-home-cmd-modal hidden role="dialog" aria-modal="true" aria-labelledby="home-cmd-label">
+  <div class="home-cmd__backdrop" data-home-cmd-close></div>
+  <div class="home-cmd__panel">
+    <div class="home-cmd__header">
+      <span class="home-cmd__prompt" aria-hidden="true">&gt;_</span>
+      <span id="home-cmd-label" hidden>搜索公开文章与快捷指令</span>
+      <input id="home-cmd-input" class="home-cmd__input" type="search" data-home-cmd-input aria-label="搜索公开文章或执行快捷指令" placeholder="搜索公开文章、输入主题或指令…" autocomplete="off" spellcheck="false">
+      <button type="button" class="home-cmd__close" data-home-cmd-close aria-label="关闭指令面板">ESC</button>
+    </div>
+    <div class="home-cmd__body" data-home-cmd-list role="listbox" aria-label="搜索结果与快捷指令"></div>
+    <div class="home-cmd__footer" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>↵</kbd> 打开</span>
+      <span><kbd>ESC</kbd> 关闭</span>
+    </div>
+  </div>
 </div>

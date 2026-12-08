@@ -5,6 +5,8 @@ date: 2026-11-22
 tag: Java / 面试
 summary: 按招聘职责练 7 组场景和 14 轮追问，覆盖 Java 核心业务、Web 与 App 联调、系统稳定性和 AI 上线。
 permalink: /java-fullstack-interview/
+unlisted: true
+comments: false
 ---
 
 <style>

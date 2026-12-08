@@ -8,7 +8,8 @@ comments: false
 
 ## 现在
 
-- [FDE 岗位说明与面试突击手册](../2026/fde-interview-handbook.html)
+- [代码还没上线，Agent 已经开始兼容了](../2026/agent-unreleased-code-compatibility.md)
+- [Agent 全生命周期治理：项目 Skill 与记忆](../2026/agent-skill-memory-governance.md)
 - [JEV：让决策从对话里走出来](../2026/jev-model-thinking.md)
 - [Skill 生命周期：Vibe Coding 下的管理与演进](../2026/skill-lifecycle.md)
 - [在存量项目中 Vibe Coding，如何更好让 Agent 写出优质代码](../2026/vibe-coding-bottleneck.md)

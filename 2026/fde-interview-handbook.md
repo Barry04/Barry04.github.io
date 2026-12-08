@@ -5,6 +5,8 @@ date: 2026-11-05
 tag: AI / 面试
 summary: 从业务需求梳理到 AI 应用上线，整理 FDE 的工作方式、25 道面试题与回答，以及模糊需求和低收益功能的应答。
 permalink: /2026/fde-interview-handbook.html
+unlisted: true
+comments: false
 ---
 
 面向杭州叁必贸易 FDE 全栈 AI 工程师岗位，重点准备业务需求分析、完整项目交付、AI 应用、上下文工程及效果量化。面试时，用一个真实项目说明工程能力，再用一个跨境电商案例说明方案设计能力。

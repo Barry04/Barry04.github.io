@@ -85,6 +85,18 @@ async function main() {
   await fs.appendFile(path.join(TARGET, "assets", "reader.css"), CSS_PATCH, "utf8");
   log("注入站点桥接补丁（返回博客 / 文案 / 署名）");
 
+  const indexPath = path.join(TARGET, "index.html");
+  const indexHtml = await fs.readFile(indexPath, "utf8");
+  const ROBOTS_META = '<meta name="robots" content="noindex, nofollow">';
+  if (!indexHtml.includes('name="robots"')) {
+    const patchedHtml = indexHtml.replace(
+      /(<meta name="viewport"[^>]*>)/i,
+      `$1${ROBOTS_META}`
+    );
+    await fs.writeFile(indexPath, patchedHtml, "utf8");
+    log("注入 noindex, nofollow 防止搜索引擎收录");
+  }
+
   const chapters = await fs.readdir(path.join(TARGET, "chapters"));
   log(`完成：${chapters.length} 个章节页 → ${path.relative(SITE_ROOT, TARGET)}/`);
 }
