@@ -8,6 +8,8 @@ comments: false
 
 ## 现在
 
+- [别只看测试绿了：给 Agent 搭一套“眼见为实”的端到端验证回路](../2026/agent-e2e-verification-loop.md)
+- [多 Agent 并行干活，为什么越加人越乱？（以及如何用“契约与文件边界”治好它）](../2026/multi-agent-parallel-contracts.md)
 - [代码还没上线，Agent 已经开始兼容了](../2026/agent-unreleased-code-compatibility.md)
 - [Agent 全生命周期治理：项目 Skill 与记忆](../2026/agent-skill-memory-governance.md)
 - [JEV：让决策从对话里走出来](../2026/jev-model-thinking.md)

@@ -117,3 +117,62 @@ jev-boundaries:
   nodes:
     - {label: 结构保持稳定, title: 什么时候必须验证, body: 依赖、权限、门禁和人工决定点, note: 失败就停止或回退, tone: orange}
     - {label: 选择接受新证据, title: 这次应该走哪条路, body: 当前输入、环境与已验证路径, note: 前提变化时更新或淘汰旧路径, tone: blue}
+multi-agent-contract:
+  kind: flow
+  kicker: 动手写代码之前，先立共享约定
+  title: 先写死跨文件接口，再分头并行干活。
+  description: 开工前先定好钩子、伪元素占坑与编译约束，再按独占文件并行开发，最后由单点收口并交独立角色核验。
+  caption: 中途需要改字段时，先更新契约并点名通知受影响的一方确认，再改各自代码。
+  nodes:
+    - {label: 先定契约, title: 写死共享接口, body: 约定 DOM 钩子、伪元素占坑和编译红线, note: 一屏短单子就够，覆盖跨文件耦合面, tone: blue}
+    - {label: 边界并行, title: 按文件独占开发, body: 结构、样式、脚本各自推进，互不抢盘, note: 交接只点名下一棒，减少群聊噪音, tone: orange}
+    - {label: 收口核验, title: 单点合并与独立查验, body: 公共表串行入库，另派角色对照契约核对, note: 查出问题报回文件作者修，不越界代改, tone: green}
+multi-agent-ownership:
+  kind: compare
+  kicker: 同一批任务，两种文件管法
+  title: 能拆的按文件独占，拆不开的改走单点收口。
+  description: 自由并行混改容易在共享文件上互相覆盖，文件独占搭配命名空间片段与单点串行合并可避开写入冲突。
+  caption: 拿博客发新文为例，正文各自独占文件，图解片段加独立前缀后统一合入公共数据表。
+  nodes:
+    - {label: 自由并行混改, title: 多个 Agent 直改同文件, body: 各自基于旧版本落盘，后写覆盖前写, note: 解合并冲突耗掉并行省下的时间, tone: orange}
+    - {label: 独占与单点收口, title: 主文件独占，公共表串行合, body: 并行产带前缀片段，收口角色按顺序入库, note: 避开写盘冲突，降低索引撞名概率, tone: green}
+multi-agent-scale:
+  kind: branch
+  kicker: 开多 Agent 之前，先看任务边界
+  title: 拆不拆并行，看接口能不能提前写清。
+  description: 需求落定且文件边界清晰适合并行，含公共注册表走片段与单点收口，需求未定或强耦合单文件改动则退回单 Agent。
+  question: 这项活该不该拆给多 Agent 并行？
+  caption: 协调和同步本身都有成本，活小或需求还在晃时，单 Agent 顺序做反而更快。
+  nodes:
+    - {label: 边界清晰, title: 先定接口再并行, body: 需求已落定，改动天然落在不同文件, note: 各干各的主体，开头对接口即可, tone: green}
+    - {label: 强耦合或未定, title: 退回单 Agent 串行, body: 边写边试、单文件重排或几分钟小改, note: 省掉反复改契约和同步上下文的开销, tone: orange}
+    - {label: 含公共注册表, title: 并行产片段 + 单点合, body: 主体独立，但共用索引表或配置清单, note: 分配独立前缀，最后交一人串行入库, tone: blue}
+e2e-verify-blindspots:
+  kind: compare
+  kicker: 同一份改动，两种检查看到的现场不同
+  title: 源码和模拟测试过了，浏览器里仍可能点不下去。
+  description: 静态检查与 Mock 断言验证语法和纯逻辑，真机渲染与交互实测验证层叠、布局、像素和点击命中，两者缺一不可。
+  caption: 首页改版实测案例中，静态审计与 Mock 全绿，真机点击遮罩顶部却因层叠上下文超时。
+  nodes:
+    - {label: 静态与模拟, title: 语法、编译与纯逻辑, body: 几秒拦住模板错漏、兼容语法和状态分支, note: 没有排版引擎，看不到遮挡与溢出, tone: blue}
+    - {label: 真机实测, title: 渲染、命中与像素变化, body: 在真实视口里点击、量宽度并采样画布重绘, note: 专抓层叠压死、折行溢出与空白屏, tone: orange}
+e2e-verify-layers:
+  kind: layers
+  kicker: 按快慢和职责把验证拆成三层
+  title: 前一层拦硬伤，后两层补上渲染现场。
+  description: 第一层构建与静态门禁负责快速兜底，第二层真机交互与布局断言查几何和像素，第三层多视口深浅色实拍截图核对视觉破绽。
+  caption: 前一层失败直接打回，不带着坏构建继续跑慢测试；日常小改可只跑前一层。
+  nodes:
+    - {label: 第一层, title: 构建与静态门禁, body: 模板配平、样式兼容审计、脚本语法与单测, note: 几秒出结果，挡住基础硬伤, tone: blue}
+    - {label: 第二层, title: 真机交互与布局断言, body: 模拟真实点击、量 390px 宽度、采画布像素均值, note: 把看不见的渲染问题变成可复现数字, tone: green}
+    - {label: 第三层, title: 多视口深浅色实拍核验, body: 固定视口拍桌面与手机、深浅主题与弹窗态截图, note: 核对遮挡、留白、对比度与小图标清晰度, tone: purple}
+e2e-verify-loop:
+  kind: flow
+  kicker: 让真机报错直接驱动修改
+  title: 证据够具体，修复就能压到最小。
+  description: 真机捕获失败动作、拦截元素、层叠快照与现场截图，喂回 Agent 做最小修复，随后重跑原断言并复拍对比确认。
+  caption: 复跑原断言通过且新旧截图对照无误，修改才算落地；未过则带着新证据回到修复。
+  nodes:
+    - {label: 抓证据, title: 真机捕获具体现场, body: 记录超时坐标、拦截节点、层叠值与现场截图, note: 不给笼统报错，避免模型乱猜, tone: orange}
+    - {label: 最小修, title: 定点改动源头样式, body: 只抬高弹窗打开时的容器层级，不乱拆模板, note: 关闭后自动回落，不留全局副作用, tone: blue}
+    - {label: 复验确认, title: 原断言复跑加复拍, body: 重跑挂掉的点击用例并补拍暗色弹窗截图, note: 绿灯与画面同时核对过关, tone: green}

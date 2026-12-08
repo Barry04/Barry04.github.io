@@ -9,6 +9,16 @@
 
   <h3>现在</h3>
   <div class="home-index__group">
+    <a class="home-index__row" href="./2026/agent-e2e-verification-loop.html">
+      <span class="home-index__date">12/08</span>
+      <span class="home-index__title">别只看测试绿了：给 Agent 搭一套“眼见为实”的端到端验证回路</span>
+      <span class="home-index__tags">AI/工程</span>
+    </a>
+    <a class="home-index__row" href="./2026/multi-agent-parallel-contracts.html">
+      <span class="home-index__date">12/07</span>
+      <span class="home-index__title">多 Agent 并行干活，为什么越加人越乱？（以及如何用“契约与文件边界”治好它）</span>
+      <span class="home-index__tags">AI/工程</span>
+    </a>
     <a class="home-index__row" href="./2026/agent-unreleased-code-compatibility.html">
       <span class="home-index__date">10/19</span>
       <span class="home-index__title">代码还没上线，Agent 已经开始兼容了</span>
