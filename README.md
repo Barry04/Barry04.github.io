@@ -9,6 +9,11 @@
 
   <h3>现在</h3>
   <div class="home-index__group">
+    <a class="home-index__row" href="./java-fullstack-interview/">
+      <span class="home-index__date">11/22</span>
+      <span class="home-index__title">Java 全栈面试突击手册</span>
+      <span class="home-index__tags">Java/面试</span>
+    </a>
     <a class="home-index__row" href="./2026/fde-interview-handbook.html">
       <span class="home-index__date">11/05</span>
       <span class="home-index__title">FDE 岗位说明与面试突击手册</span>

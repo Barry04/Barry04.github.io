@@ -75,10 +75,8 @@
   <div id="read-progress" aria-hidden="true"></div>
   {% if page_is_home %}
   <div class="home-backdrop" aria-hidden="true">
-    <div class="home-backdrop__grid"></div>
-    <div class="home-backdrop__aurora"><span></span><span></span><span></span></div>
-    <canvas class="home-backdrop__canvas" id="home-bg-canvas"></canvas>
-    <div class="home-backdrop__veil"></div>
+    <div class="home-backdrop__glow"></div>
+    <div class="home-backdrop__dots"></div>
   </div>
   {% endif %}
   <header class="site-header">
@@ -164,6 +162,5 @@
   </footer>
   <script src="{{ '/assets/js/theme.js' | relative_url }}?v={{ asset_rev }}"></script>
   {% if page.reading_style == 'story' %}<script src="{{ '/assets/js/story.js' | relative_url }}?v={{ asset_rev }}"></script>{% endif %}
-  {% if page_is_home %}<script src="{{ '/assets/js/home-bg.js' | relative_url }}?v={{ asset_rev }}"></script>{% endif %}
 </body>
 </html>
