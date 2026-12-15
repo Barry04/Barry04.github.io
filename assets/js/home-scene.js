@@ -3,12 +3,9 @@
 
   const hero = document.querySelector('.home-hero');
   if (!hero) return;
-  const art = hero.querySelector('[data-scene-art]');
   const canvas = hero.querySelector('.home-sculpture');
   const dust = hero.querySelector('.home-dust');
   const ctx = dust.getContext('2d');
-  const controls = hero.querySelector('.home-scenes');
-  const buttons = controls.querySelectorAll('[data-scene]');
 
   const spin = hero.querySelector('.home-spin');
   const tau = 2 * Math.PI;
@@ -297,15 +294,14 @@
   }));
 
   function render() {
-    const alloy = hero.dataset.view === 'alloy';
     const light = document.documentElement.dataset.theme !== 'dark';
-    if (alloy && drawKnot) drawKnot(light);
+    if (drawKnot) drawKnot(light);
     if (!ctx) return;
     const w = dust.width,
       h = dust.height;
     ctx.clearRect(0, 0, w, h);
     ctx.save();
-    ctx.fillStyle = alloy ? (light ? '#2563d0' : '#80dfff') : '#ffca83';
+    ctx.fillStyle = light ? '#2563d0' : '#80dfff';
     for (const p of particles) {
       const t = (p.z + phase / tau) % 1;
       const depth = 1 / (0.6 + 1.8 * t);
@@ -370,15 +366,7 @@
     resize();
   });
   initKnot();
-  controls.hidden = false;
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      art.src = button.dataset.art;
-      hero.dataset.view = button.dataset.scene;
-      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
-      resize();
-    });
-  }
+
   // Direct manipulation remains available when automatic motion is paused.
   spin.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;

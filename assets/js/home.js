@@ -383,7 +383,7 @@
         kind: 'action',
         group: '快捷指令',
         title: fxEnabled ? '暂停首页动效' : '开启首页动效',
-        sub: '切换场景动画、卡片聚光和滚动动画',
+        sub: '切换流光金属动效、卡片聚光和滚动动画',
         meta: fxEnabled ? 'ON' : 'OFF',
         keywords: 'fx motion canvas animation 动效 动画 开关 节能 静帧',
         run: function () {

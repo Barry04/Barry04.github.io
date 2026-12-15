@@ -26,9 +26,9 @@
 {% assign second_article = recent_articles[1] %}
 {% assign visual_count = visual_articles | size %}
 
-<section class="home-hero" data-view="alloy" aria-labelledby="home-title">
+<section class="home-hero" aria-labelledby="home-title">
   <div class="home-scene" aria-hidden="true">
-    <img src="{{ '/resources/alloy.webp' | relative_url }}" alt="" fetchpriority="high" width="1942" height="810" data-scene-art>
+    <img src="{{ '/resources/alloy.webp' | relative_url }}" alt="" fetchpriority="high" width="1942" height="810">
     <canvas class="home-dust"></canvas>
     <canvas class="home-sculpture"></canvas>
   </div>
@@ -55,23 +55,12 @@
       </a>
     </div>
   </div>
-  <div class="home-scenes" role="group" aria-label="切换首页场景" hidden>
-    <button type="button" data-scene="alloy" data-art="{{ '/resources/alloy.webp' | relative_url }}" aria-pressed="true" aria-label="流光金属" title="流光金属">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-35 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(35 12 12)"/></svg>
-    </button>
-    <button type="button" data-scene="city" data-art="{{ '/resources/city.webp' | relative_url }}" aria-pressed="false" aria-label="未来城市" title="未来城市">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h20M4 20V9h5v11m0-11V5l6-3v18m0-10 5 2v8M12 8v1m0 3v1"/></svg>
-    </button>
-    <button type="button" data-scene="wings" data-art="{{ '/resources/wings.webp' | relative_url }}" aria-pressed="false" aria-label="仿生蝶翼" title="仿生蝶翼">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11C4 1 1 2 3 9q.5 3 4 4c-7 6 1 10 5 1 4 9 12 5 5-1q3.5-1 4-4c2-7-1-8-9 2Zm0-2v7"/></svg>
-    </button>
-    <button type="button" class="home-motion" data-home-motion-toggle aria-pressed="true" aria-label="首页动效" hidden>
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <path class="home-motion__pause" d="M4 2h3v12H4zM9 2h3v12H9z"/>
-        <path class="home-motion__play" d="M4 2l10 6-10 6z"/>
-      </svg>
-    </button>
-  </div>
+  <button type="button" class="home-motion" data-home-motion-toggle aria-pressed="true" aria-label="首页动效" hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path class="home-motion__pause" d="M4 2h3v12H4zM9 2h3v12H9z"/>
+      <path class="home-motion__play" d="M4 2l10 6-10 6z"/>
+    </svg>
+  </button>
 </section>
 
 <div class="home-bento" id="bento-hub">
