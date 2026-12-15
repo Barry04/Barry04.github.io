@@ -12,8 +12,8 @@
   - 文章无 `image` 时 Bento 精选卡片自动降级为 `.bento-tile--text` 并渲染精密蓝图页眉带（`.bento-schematic`），角标改为元信息行内 `.home-badge`
   - 改动前请注意：`README.md` 里**不要**再放首页卡片，那会和这里重复（历史上 `.home-bento` 就是这样的残留）
 - `assets/css/home.scss` 只在首页加载。未保存主题偏好时，`_layouts/default.html` 为首页预设深色，其他页跟随系统。已有的手动选择优先。流光金属、顶栏、文章区和页脚同步切换配色。≤820px 时主图与文字上下排列。保持 GitHub Pages SassC 兼容。
-- `assets/js/home.js`：仅首页加载，处理卡片聚光、滚动揭幕、作者介绍选项卡、文章筛选、⌘K / Ctrl+K 搜索与键盘导航。动效开关保存在 `barry-home-fx`，根据系统减少动态效果偏好设置初始状态。
-- `assets/js/home-scene.js` 仅首页加载。流光金属用 WebGL 实时绘制三叶结，三颗光点以不同速度随机穿梭，和金属共用深度缓冲，光带及背景粒子使用同一时钟。三叶结每转 120° 回到等价姿态，粒子在深度边界淡出再出现。可拖动并惯性旋转，点击或按回车加速，暂停时仍可手动转动。无 WebGL 时显示 `resources/alloy.webp`。金属环和 Canvas 粒子层在暂停动效、页面隐藏或首屏移出视口时停帧。
+- `assets/js/home.js`：仅首页加载，处理卡片聚光、滚动揭幕、作者介绍选项卡、文章筛选、⌘K / Ctrl+K 搜索与键盘导航。首页动效跟随系统的减少动态效果偏好。
+- `assets/js/home-scene.js` 仅首页加载。流光金属用 WebGL 实时绘制三叶结，三颗光点以不同速度随机穿梭，和金属共用深度缓冲，光带及背景粒子使用同一时钟。三叶结每转 120° 回到等价姿态，粒子在深度边界淡出再出现。可拖动并惯性旋转，点击或按回车加速。无 WebGL 时显示 `resources/alloy.webp`。金属环和 Canvas 粒子层在首屏可见时自动播放，页面隐藏或首屏移出视口时停帧。系统开启减少动态效果时仅响应手动转动。
 - `assets/css/style.scss`、`assets/js/theme.js`：全站基础样式、文章目录与深浅色切换；已对齐首页双主题「电光蓝 × 钛银未来实验室」配色（浅色 `#f4f7fc` / `#2563eb` / `#0891b2` / `#4f46e5`，深色 `#050811` / `#60a5fa` / `#38bdf8` / `#818cf8`），含代码高亮、`.diagram-sumsec` 深浅色图解与 utterances 主题同步
 - 图解文章在 front matter 设 `reading_style: story`，仅该页加载 `assets/css/story.scss`（四色语义板同样对齐电光蓝双主题）与 `assets/js/story.js`。`_includes/story/diagram.html` 提供 lifecycle / scope / feedback 三类图解；手机纵向重排、无 JS 完整可读。动画只在图解可见且页面前台时运行，支持手动暂停和系统减少动态效果。
 - `_data/story_diagrams.yml` 保存各篇定制图解，`_includes/story/graphic.html` 按 key 渲染 `flow`（顺序）、`compare`（并列）、`layers`（分层）或 `branch`（条件分支）。对照和分层不画顺序流线，分支保留条件，不把备选结果串成固定流程。

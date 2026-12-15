@@ -8,6 +8,7 @@
   const ctx = dust.getContext('2d');
 
   const spin = hero.querySelector('.home-spin');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const tau = 2 * Math.PI;
   const pointer = { x: 0, y: 0 };
   let drag,
@@ -342,8 +343,8 @@
     last = 0;
     if (!visible || document.hidden) return;
     render();
-    if (document.body.dataset.homeFx === 'on') frame = requestAnimationFrame(animate);
-    else velocity = 0;
+    if (reducedMotion.matches) velocity = 0;
+    else frame = requestAnimationFrame(animate);
   }
 
   function resize() {
@@ -367,7 +368,7 @@
   });
   initKnot();
 
-  // Direct manipulation remains available when automatic motion is paused.
+  // Direct manipulation stays available with reduced motion.
   spin.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     spin.setPointerCapture(event.pointerId);
@@ -416,7 +417,7 @@
     attributes: true,
     attributeFilter: ['data-theme']
   });
-  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['data-home-fx'] });
+  reducedMotion.addEventListener('change', sync);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();

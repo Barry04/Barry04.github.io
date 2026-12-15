@@ -5,31 +5,10 @@
   var body = document.body;
   if (!body || !body.classList.contains('page-home')) return;
 
-  var FX_STORAGE_KEY = 'barry-home-fx';
-  var reducedQuery = window.matchMedia
-    ? window.matchMedia('(prefers-reduced-motion: reduce)')
-    : null;
-
-  function readStoredFx() {
-    try {
-      var val = localStorage.getItem(FX_STORAGE_KEY);
-      if (val === 'on' || val === 'off') return val;
-    } catch (e) {}
-    return null;
-  }
-
-  function writeStoredFx(val) {
-    try {
-      localStorage.setItem(FX_STORAGE_KEY, val);
-    } catch (e) {}
-  }
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function isDarkTheme() {
     return root.getAttribute('data-theme') === 'dark';
-  }
-
-  function prefersReducedMotion() {
-    return Boolean(reducedQuery && reducedQuery.matches);
   }
 
   function triggerThemeToggle() {
@@ -38,9 +17,6 @@
       themeBtn.click();
     }
   }
-
-  var storedFx = readStoredFx();
-  var fxEnabled = storedFx !== 'off' && !prefersReducedMotion();
 
   /* =========================================================================
    * 2. 卡片与搜索框鼠标追踪聚光灯 ([data-home-spotlight])
@@ -74,7 +50,7 @@
 
         function paintSpotlight() {
           state.rafId = null;
-          if (!fxEnabled) {
+          if (reducedMotion.matches) {
             card.removeAttribute('data-spotlight-active');
             return;
           }
@@ -85,14 +61,14 @@
         }
 
         card.addEventListener('pointerenter', function (e) {
-          if (!fxEnabled || e.pointerType === 'touch') return;
+          if (reducedMotion.matches || e.pointerType === 'touch') return;
           state.x = e.clientX;
           state.y = e.clientY;
           paintSpotlight();
         }, { passive: true });
 
         card.addEventListener('pointermove', function (e) {
-          if (!fxEnabled || e.pointerType === 'touch') return;
+          if (reducedMotion.matches || e.pointerType === 'touch') return;
           state.x = e.clientX;
           state.y = e.clientY;
           if (state.rafId === null) {
@@ -148,7 +124,7 @@
   function initReveal() {
     if (!revealElements.length) return;
 
-    if (!fxEnabled || !('IntersectionObserver' in window)) {
+    if (reducedMotion.matches || !('IntersectionObserver' in window)) {
       revealAll();
       return;
     }
@@ -381,19 +357,6 @@
       },
       {
         kind: 'action',
-        group: '快捷指令',
-        title: fxEnabled ? '暂停首页动效' : '开启首页动效',
-        sub: '切换流光金属动效、卡片聚光和滚动动画',
-        meta: fxEnabled ? 'ON' : 'OFF',
-        keywords: 'fx motion canvas animation 动效 动画 开关 节能 静帧',
-        run: function () {
-          var next = !fxEnabled;
-          writeStoredFx(next ? 'on' : 'off');
-          applyFxState(next);
-        }
-      },
-      {
-        kind: 'action',
         group: '快捷跳转',
         title: '跳转到：图解专栏',
         sub: '查看全部手绘图解长文',
@@ -539,7 +502,7 @@
       if (item.href.charAt(0) === '#') {
         var target = document.querySelector(item.href);
         if (target && typeof target.scrollIntoView === 'function') {
-          target.scrollIntoView({ behavior: fxEnabled ? 'smooth' : 'auto' });
+          target.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
         } else {
           window.location.hash = item.href;
         }
@@ -740,7 +703,7 @@
   }
 
   function initCounters() {
-    if (!countElements.length || !fxEnabled) return;
+    if (!countElements.length || reducedMotion.matches) return;
 
     for (var i = 0; i < countElements.length; i++) {
       (function (el) {
@@ -764,7 +727,7 @@
         var startTime = 0;
 
         function step(now) {
-          if (!fxEnabled) {
+          if (reducedMotion.matches) {
             el.textContent = originalText;
             job.rafId = null;
             return;
@@ -788,52 +751,12 @@
     }
   }
 
-  /* =========================================================================
-   * 9. 动效开关与无障碍偏好同步 ([data-home-motion-toggle])
-   * ======================================================================= */
-  var toggleBtn = document.querySelector('[data-home-motion-toggle]');
-
-  function applyFxState(nextEnabled) {
-    fxEnabled = Boolean(nextEnabled);
-    body.setAttribute('data-home-fx', fxEnabled ? 'on' : 'off');
-
-    if (toggleBtn) {
-      toggleBtn.hidden = false;
-      toggleBtn.setAttribute('aria-pressed', fxEnabled ? 'true' : 'false');
-      toggleBtn.title = fxEnabled ? '暂停动效' : '开启动效';
-    }
-
-    if (!fxEnabled) {
-      clearSpotlights();
-      revealAll();
-      finishCounters();
-    }
-  }
-
-  function initMotionToggle() {
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', function () {
-        var next = !fxEnabled;
-        writeStoredFx(next ? 'on' : 'off');
-        applyFxState(next);
-      });
-    }
-
-    if (reducedQuery) {
-      var onReducedChange = function () {
-        if (reducedQuery.matches) {
-          applyFxState(false);
-        } else if (readStoredFx() !== 'off') {
-          applyFxState(true);
-        }
-      };
-      if (reducedQuery.addEventListener) {
-        reducedQuery.addEventListener('change', onReducedChange);
-      } else if (reducedQuery.addListener) {
-        reducedQuery.addListener(onReducedChange);
-      }
-    }
-  }
+  reducedMotion.addEventListener('change', function () {
+    if (!reducedMotion.matches) return;
+    clearSpotlights();
+    revealAll();
+    finishCounters();
+  });
 
   /* =========================================================================
    * 启动入口
@@ -842,8 +765,6 @@
   initAuthorTabs();
   initIndexFilter();
   initCommandPalette();
-  initMotionToggle();
-  applyFxState(fxEnabled);
   initReveal();
   initCounters();
 })();
