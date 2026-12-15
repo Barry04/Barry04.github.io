@@ -6,7 +6,6 @@
   if (!body || !body.classList.contains('page-home')) return;
 
   var FX_STORAGE_KEY = 'barry-home-fx';
-  var NARROW_BREAKPOINT = 768;
   var reducedQuery = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
     : null;
@@ -41,432 +40,7 @@
   }
 
   var storedFx = readStoredFx();
-  var fxEnabled = storedFx !== null ? storedFx === 'on' : !prefersReducedMotion();
-
-  /* =========================================================================
-   * 1. Canvas 电光蓝 × 冰青 × 极光靛节点拓扑背景 ([data-home-canvas])
-   * ======================================================================= */
-  var canvas = document.querySelector('[data-home-canvas]');
-  var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
-
-  var canvasState = {
-    width: 0,
-    height: 0,
-    dpr: 1,
-    isNarrow: false,
-    nodes: [],
-    pulses: [],
-    pulseCooldownMs: 0,
-    rafId: null,
-    lastTime: 0,
-    palette: null,
-    pointer: { x: -9999, y: -9999, active: false }
-  };
-
-  function getCanvasPalette() {
-    if (isDarkTheme()) {
-      return {
-        nodePrimary: 'rgba(96, 165, 250, 0.34)',
-        nodeSecondary: 'rgba(56, 189, 248, 0.28)',
-        nodeHubRing: 'rgba(129, 140, 248, 0.18)',
-        nodeActive: 'rgba(147, 197, 253, 0.68)',
-        edgeRgb: '96, 165, 250',
-        edgeMaxAlpha: 0.14,
-        pointerRgb: '56, 189, 248',
-        pointerMaxAlpha: 0.25,
-        pulseCore: 'rgba(129, 140, 248, 0.92)',
-        pulseHalo: 'rgba(56, 189, 248, 0.24)',
-        pulseTrailRgb: '129, 140, 248'
-      };
-    }
-    return {
-      nodePrimary: 'rgba(37, 99, 235, 0.24)',
-      nodeSecondary: 'rgba(8, 145, 178, 0.21)',
-      nodeHubRing: 'rgba(79, 70, 229, 0.14)',
-      nodeActive: 'rgba(37, 99, 235, 0.56)',
-      edgeRgb: '37, 99, 235',
-      edgeMaxAlpha: 0.11,
-      pointerRgb: '8, 145, 178',
-      pointerMaxAlpha: 0.20,
-      pulseCore: 'rgba(37, 99, 235, 0.84)',
-      pulseHalo: 'rgba(79, 70, 229, 0.20)',
-      pulseTrailRgb: '79, 70, 229'
-    };
-  }
-
-  function getLinkDistance() {
-    return canvasState.isNarrow ? 122 : 158;
-  }
-
-  function getPointerDistance() {
-    return canvasState.isNarrow ? 125 : 176;
-  }
-
-  function seedNodes(width, height, isNarrow) {
-    /* 桌面 42 节点（38~46），窄屏 20 节点（18~22），用分层抖动网格保证静帧分布均衡。 */
-    var count = isNarrow ? 20 : 42;
-    var cols = isNarrow ? 4 : 7;
-    var rows = Math.ceil(count / cols);
-    var cellW = width / cols;
-    var cellH = height / rows;
-    var nodes = [];
-
-    for (var i = 0; i < count; i++) {
-      var col = i % cols;
-      var row = Math.floor(i / cols);
-      var jitterX = (0.14 + Math.random() * 0.72) * cellW;
-      var jitterY = (0.14 + Math.random() * 0.72) * cellH;
-      var angle = Math.random() * Math.PI * 2;
-      var speed = 0.11 + Math.random() * 0.19;
-
-      nodes.push({
-        x: Math.max(12, Math.min(width - 12, col * cellW + jitterX)),
-        y: Math.max(12, Math.min(height - 12, row * cellH + jitterY)),
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        r: 1.25 + Math.random() * 1.05,
-        secondary: i % 3 === 0,
-        hub: i % 5 === 0
-      });
-    }
-    return nodes;
-  }
-
-  function pickPulseEdge(nodes, maxDist, existingPulses) {
-    var maxDistSq = maxDist * maxDist;
-    var candidates = [];
-
-    for (var i = 0; i < nodes.length; i++) {
-      for (var j = i + 1; j < nodes.length; j++) {
-        var dx = nodes[j].x - nodes[i].x;
-        var dy = nodes[j].y - nodes[i].y;
-        var distSq = dx * dx + dy * dy;
-        if (distSq > 900 && distSq < maxDistSq) {
-          var duplicated = false;
-          for (var k = 0; k < existingPulses.length; k++) {
-            var p = existingPulses[k];
-            if ((p.from === i && p.to === j) || (p.from === j && p.to === i)) {
-              duplicated = true;
-              break;
-            }
-          }
-          if (!duplicated) candidates.push([i, j]);
-        }
-      }
-    }
-
-    if (!candidates.length) return null;
-    var pair = candidates[Math.floor(Math.random() * candidates.length)];
-    var reverse = Math.random() < 0.5;
-    return {
-      from: reverse ? pair[1] : pair[0],
-      to: reverse ? pair[0] : pair[1],
-      progress: 0,
-      speed: 0.0032 + Math.random() * 0.0020
-    };
-  }
-
-  function seedPulses() {
-    var targetCount = canvasState.isNarrow ? 1 : 2;
-    var maxDist = getLinkDistance();
-    var pulses = [];
-
-    for (var i = 0; i < targetCount; i++) {
-      var pulse = pickPulseEdge(canvasState.nodes, maxDist, pulses);
-      if (pulse) {
-        pulse.progress = 0.28 + i * 0.34;
-        pulses.push(pulse);
-      }
-    }
-    canvasState.pulses = pulses;
-    canvasState.pulseCooldownMs = 2500 + Math.random() * 1500;
-  }
-
-  function resizeCanvas(forceReseed) {
-    if (!canvas || !ctx) return;
-    var nextWidth = Math.max(1, window.innerWidth || root.clientWidth || 1);
-    var nextHeight = Math.max(1, window.innerHeight || root.clientHeight || 1);
-    var nextDpr = Math.min(window.devicePixelRatio || 1, 2);
-    var nextNarrow = nextWidth < NARROW_BREAKPOINT;
-    var prevWidth = canvasState.width;
-    var prevHeight = canvasState.height;
-    var breakpointChanged = nextNarrow !== canvasState.isNarrow;
-
-    canvasState.width = nextWidth;
-    canvasState.height = nextHeight;
-    canvasState.dpr = nextDpr;
-    canvasState.isNarrow = nextNarrow;
-
-    canvas.width = Math.round(nextWidth * nextDpr);
-    canvas.height = Math.round(nextHeight * nextDpr);
-    canvas.style.width = nextWidth + 'px';
-    canvas.style.height = nextHeight + 'px';
-    ctx.setTransform(nextDpr, 0, 0, nextDpr, 0, 0);
-
-    if (forceReseed || !canvasState.nodes.length || breakpointChanged) {
-      canvasState.nodes = seedNodes(nextWidth, nextHeight, nextNarrow);
-      seedPulses();
-    } else if (prevWidth > 0 && prevHeight > 0) {
-      var scaleX = nextWidth / prevWidth;
-      var scaleY = nextHeight / prevHeight;
-      for (var i = 0; i < canvasState.nodes.length; i++) {
-        var n = canvasState.nodes[i];
-        n.x = Math.max(8, Math.min(nextWidth - 8, n.x * scaleX));
-        n.y = Math.max(8, Math.min(nextHeight - 8, n.y * scaleY));
-      }
-    }
-
-    drawCanvasFrame(0);
-  }
-
-  function stepCanvas(dtFactor) {
-    var nodes = canvasState.nodes;
-    var w = canvasState.width;
-    var h = canvasState.height;
-    var pad = 20;
-
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      n.x += n.vx * dtFactor;
-      n.y += n.vy * dtFactor;
-
-      if (n.x < -pad) n.x = w + pad;
-      else if (n.x > w + pad) n.x = -pad;
-
-      if (n.y < -pad) n.y = h + pad;
-      else if (n.y > h + pad) n.y = -pad;
-    }
-
-    var targetPulses = canvasState.isNarrow ? 1 : 2;
-    var maxDist = getLinkDistance();
-    var breakDistSq = (maxDist * 1.18) * (maxDist * 1.18);
-
-    for (var pIdx = canvasState.pulses.length - 1; pIdx >= 0; pIdx--) {
-      var pulse = canvasState.pulses[pIdx];
-      var fromNode = nodes[pulse.from];
-      var toNode = nodes[pulse.to];
-      if (!fromNode || !toNode) {
-        canvasState.pulses.splice(pIdx, 1);
-        continue;
-      }
-      var dx = toNode.x - fromNode.x;
-      var dy = toNode.y - fromNode.y;
-      pulse.progress += pulse.speed * dtFactor;
-      if (pulse.progress >= 1 || dx * dx + dy * dy > breakDistSq) {
-        canvasState.pulses.splice(pIdx, 1);
-      }
-    }
-
-    /* 缓慢柔和的信号脉冲节律：每次发射间隔 2.5s–4s，保持算法静谧感。 */
-    if (canvasState.pulses.length < targetPulses) {
-      canvasState.pulseCooldownMs -= dtFactor * 16.67;
-      if (canvasState.pulseCooldownMs <= 0) {
-        var nextPulse = pickPulseEdge(nodes, maxDist, canvasState.pulses);
-        if (nextPulse) {
-          canvasState.pulses.push(nextPulse);
-          canvasState.pulseCooldownMs = 2500 + Math.random() * 1500;
-        } else {
-          canvasState.pulseCooldownMs = 800;
-        }
-      }
-    }
-  }
-
-  function drawCanvasFrame(dtFactor) {
-    if (!canvas || !ctx) return;
-    if (dtFactor > 0) stepCanvas(dtFactor);
-
-    var w = canvasState.width;
-    var h = canvasState.height;
-    var nodes = canvasState.nodes;
-    var palette = canvasState.palette || getCanvasPalette();
-    var maxDist = getLinkDistance();
-    var maxDistSq = maxDist * maxDist;
-    var pointer = canvasState.pointer;
-    var pointerActive = fxEnabled && pointer.active;
-    var pointerDist = getPointerDistance();
-    var pointerDistSq = pointerDist * pointerDist;
-
-    ctx.clearRect(0, 0, w, h);
-
-    /* 1. 节点间距离阈值连线（超细 0.75px 线条，克制低透明） */
-    ctx.lineWidth = 0.75;
-    for (var i = 0; i < nodes.length; i++) {
-      var a = nodes[i];
-      for (var j = i + 1; j < nodes.length; j++) {
-        var b = nodes[j];
-        var dx = b.x - a.x;
-        var dy = b.y - a.y;
-        var distSq = dx * dx + dy * dy;
-        if (distSq < maxDistSq) {
-          var ratio = 1 - Math.sqrt(distSq) / maxDist;
-          var alpha = (ratio * ratio * palette.edgeMaxAlpha).toFixed(3);
-          ctx.strokeStyle = 'rgba(' + palette.edgeRgb + ', ' + alpha + ')';
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
-        }
-      }
-    }
-
-    /* 2. 非触控指针近邻柔和共振连线 */
-    if (pointerActive) {
-      ctx.lineWidth = 0.85;
-      for (var p = 0; p < nodes.length; p++) {
-        var pn = nodes[p];
-        var pdx = pn.x - pointer.x;
-        var pdy = pn.y - pointer.y;
-        var pDistSq = pdx * pdx + pdy * pdy;
-        if (pDistSq < pointerDistSq) {
-          var pRatio = 1 - Math.sqrt(pDistSq) / pointerDist;
-          var pAlpha = (pRatio * palette.pointerMaxAlpha).toFixed(3);
-          ctx.strokeStyle = 'rgba(' + palette.pointerRgb + ', ' + pAlpha + ')';
-          ctx.beginPath();
-          ctx.moveTo(pointer.x, pointer.y);
-          ctx.lineTo(pn.x, pn.y);
-          ctx.stroke();
-        }
-      }
-    }
-
-    /* 3. 信号脉冲沿连线缓慢游走 */
-    for (var s = 0; s < canvasState.pulses.length; s++) {
-      var pulse = canvasState.pulses[s];
-      var from = nodes[pulse.from];
-      var to = nodes[pulse.to];
-      if (!from || !to) continue;
-
-      var t = pulse.progress;
-      var px = from.x + (to.x - from.x) * t;
-      var py = from.y + (to.y - from.y) * t;
-      var tailT = Math.max(0, t - 0.16);
-      var tx = from.x + (to.x - from.x) * tailT;
-      var ty = from.y + (to.y - from.y) * tailT;
-
-      ctx.strokeStyle = 'rgba(' + palette.pulseTrailRgb + ', 0.24)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(tx, ty);
-      ctx.lineTo(px, py);
-      ctx.stroke();
-
-      ctx.fillStyle = palette.pulseHalo;
-      ctx.beginPath();
-      ctx.arc(px, py, 4.4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = palette.pulseCore;
-      ctx.beginPath();
-      ctx.arc(px, py, 1.65, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    /* 4. 节点本体与精密节点环 */
-    for (var k = 0; k < nodes.length; k++) {
-      var node = nodes[k];
-      var nearPointer = false;
-      if (pointerActive) {
-        var ndx = node.x - pointer.x;
-        var ndy = node.y - pointer.y;
-        nearPointer = ndx * ndx + ndy * ndy < pointerDistSq;
-      }
-
-      if (node.hub || nearPointer) {
-        ctx.strokeStyle = nearPointer ? palette.nodeActive : palette.nodeHubRing;
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.arc(node.x, node.y, node.r + (nearPointer ? 3.4 : 2.6), 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = nearPointer
-        ? palette.nodeActive
-        : node.secondary
-          ? palette.nodeSecondary
-          : palette.nodePrimary;
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  function stopCanvasLoop() {
-    if (canvasState.rafId !== null) {
-      window.cancelAnimationFrame(canvasState.rafId);
-      canvasState.rafId = null;
-    }
-    canvasState.lastTime = 0;
-  }
-
-  function tickCanvas(now) {
-    if (!fxEnabled || document.hidden) {
-      canvasState.rafId = null;
-      canvasState.lastTime = 0;
-      return;
-    }
-    var dt = canvasState.lastTime ? Math.min(50, Math.max(4, now - canvasState.lastTime)) : 16.67;
-    canvasState.lastTime = now;
-    drawCanvasFrame(dt / 16.67);
-    canvasState.rafId = window.requestAnimationFrame(tickCanvas);
-  }
-
-  function syncCanvasPlayback() {
-    if (!canvas || !ctx) return;
-    if (fxEnabled && !document.hidden) {
-      if (canvasState.rafId === null) {
-        canvasState.lastTime = 0;
-        canvasState.rafId = window.requestAnimationFrame(tickCanvas);
-      }
-    } else {
-      stopCanvasLoop();
-      drawCanvasFrame(0);
-    }
-  }
-
-  function initCanvas() {
-    if (!canvas || !ctx) return;
-    canvasState.palette = getCanvasPalette();
-    resizeCanvas(true);
-
-    var resizeTimer = null;
-    window.addEventListener('resize', function () {
-      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(function () {
-        resizeTimer = null;
-        resizeCanvas(false);
-      }, 150);
-    }, { passive: true });
-
-    window.addEventListener('pointermove', function (e) {
-      if (!fxEnabled || e.pointerType === 'touch') {
-        canvasState.pointer.active = false;
-        return;
-      }
-      canvasState.pointer.x = e.clientX;
-      canvasState.pointer.y = e.clientY;
-      canvasState.pointer.active = true;
-    }, { passive: true });
-
-    var resetPointer = function () {
-      canvasState.pointer.active = false;
-    };
-    root.addEventListener('pointerleave', resetPointer, { passive: true });
-    window.addEventListener('blur', resetPointer, { passive: true });
-
-    document.addEventListener('visibilitychange', syncCanvasPlayback);
-
-    if ('MutationObserver' in window) {
-      var themeObserver = new MutationObserver(function () {
-        canvasState.palette = getCanvasPalette();
-        drawCanvasFrame(0);
-      });
-      themeObserver.observe(root, {
-        attributes: true,
-        attributeFilter: ['data-theme']
-      });
-    }
-  }
+  var fxEnabled = storedFx !== 'off' && !prefersReducedMotion();
 
   /* =========================================================================
    * 2. 卡片与搜索框鼠标追踪聚光灯 ([data-home-spotlight])
@@ -624,21 +198,9 @@
   }
 
   /* =========================================================================
-   * 4. Hero 主题快捷芯片代理 ([data-home-theme-chip])
+   * 5. 作者介绍选项卡 ([data-term-tab] / [data-term-panel])
    * ======================================================================= */
-  function initThemeChips() {
-    var chips = document.querySelectorAll('[data-home-theme-chip]');
-    for (var i = 0; i < chips.length; i++) {
-      chips[i].addEventListener('click', function () {
-        triggerThemeToggle();
-      });
-    }
-  }
-
-  /* =========================================================================
-   * 5. 交互式 Engineer Terminal Tab ([data-term-tab] / [data-term-panel])
-   * ======================================================================= */
-  function initTerminalTabs() {
+  function initAuthorTabs() {
     var tabs = document.querySelectorAll('[data-term-tab]');
     var panels = document.querySelectorAll('[data-term-panel]');
     if (!tabs.length || !panels.length) return;
@@ -809,8 +371,8 @@
       {
         kind: 'action',
         group: '快捷指令',
-        title: isDarkTheme() ? '切换为浅色实验室主题' : '切换为深空曜石主题',
-        sub: '即时同步全站深浅配色与 Canvas 拓扑',
+        title: isDarkTheme() ? '切换为浅色主题' : '切换为深色主题',
+        sub: '切换文章与卡片的深浅配色',
         meta: 'THEME',
         keywords: 'theme dark light 深色 浅色 主题 切换 夜间 日间',
         run: function () {
@@ -820,8 +382,8 @@
       {
         kind: 'action',
         group: '快捷指令',
-        title: fxEnabled ? '关闭背景科技动效 (FX: OFF)' : '开启背景科技动效 (FX: ON)',
-        sub: '切换 Canvas 节点流动、卡片聚光灯与滚动揭幕',
+        title: fxEnabled ? '暂停首页动效' : '开启首页动效',
+        sub: '切换场景动画、卡片聚光和滚动动画',
         meta: fxEnabled ? 'ON' : 'OFF',
         keywords: 'fx motion canvas animation 动效 动画 开关 节能 静帧',
         run: function () {
@@ -1238,17 +800,14 @@
     if (toggleBtn) {
       toggleBtn.hidden = false;
       toggleBtn.setAttribute('aria-pressed', fxEnabled ? 'true' : 'false');
-      toggleBtn.textContent = fxEnabled ? 'FX: ON' : 'FX: OFF';
+      toggleBtn.title = fxEnabled ? '暂停动效' : '开启动效';
     }
 
     if (!fxEnabled) {
-      canvasState.pointer.active = false;
       clearSpotlights();
       revealAll();
       finishCounters();
     }
-
-    syncCanvasPlayback();
   }
 
   function initMotionToggle() {
@@ -1279,10 +838,8 @@
   /* =========================================================================
    * 启动入口
    * ======================================================================= */
-  initCanvas();
   initSpotlights();
-  initThemeChips();
-  initTerminalTabs();
+  initAuthorTabs();
   initIndexFilter();
   initCommandPalette();
   initMotionToggle();
